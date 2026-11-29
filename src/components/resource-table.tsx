@@ -9,7 +9,7 @@ import { ErrorState, Loading } from "./ui";
 
 export function ResourceTable({ slug, initialCategory }: { slug: string; initialCategory?: string }) {
   const resource = resources.find(r => r.slug === slug)!;
-  const isContact = slug === "contacts";
+  const isContact = slug === "contacts" || slug === "join-planet";
   const isCategory = slug === "article-categories";
   const isArticle = slug === "articles";
   const isAward = slug === "awards";

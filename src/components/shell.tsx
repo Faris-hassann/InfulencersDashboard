@@ -211,9 +211,9 @@ export function Shell({ children, admin }: { children: React.ReactNode; admin: A
             <ChevronRight className="nav-chevron" size={14}/>
           </Link>
           <p className="nav-label">Publish & share</p>
-          {resources.filter(resource => resource.slug !== "contacts").map(navItem)}
+          {resources.filter(resource => resource.slug !== "contacts" && resource.slug !== "join-planet").map(navItem)}
           <p className="nav-label">Your audience</p>
-          {resources.filter(resource => resource.slug === "contacts").map(navItem)}
+          {resources.filter(resource => resource.slug === "contacts" || resource.slug === "join-planet").map(navItem)}
         </nav>
         <div className="sidebar-site">
           <img src="/brand/footer-logo.jpg" alt="Influencers World"/>

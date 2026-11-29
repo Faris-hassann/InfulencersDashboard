@@ -9,7 +9,7 @@ import { RichContent } from "./rich-content";
 
 export function RecordView({ slug, id }: { slug: string; id: string }) {
   const resource = resources.find(r => r.slug === slug)!;
-  const isContact = slug === "contacts";
+  const isContact = slug === "contacts" || slug === "join-planet";
   const isCategory = slug === "article-categories";
   const isArticle = slug === "articles";
   const isAward = slug === "awards";

@@ -16,7 +16,7 @@ function localDate(iso: string) {
 }
 
 function valuesFor(record: RecordData | null, slug: string, defaultCategoryId?: string): Values {
-  if (slug === "contacts") {
+  if (slug === "contacts" || slug === "join-planet") {
     return {
       firstName: record?.firstName ?? "",
       firstNameAr: record?.firstNameAr ?? "",
@@ -114,7 +114,7 @@ function EditorForm({ slug, id, record, defaultCategoryId }: { slug: string; id?
   const resource = resources.find(r => r.slug === slug)!;
   const router = useRouter();
   const toast = useToast();
-  const isContact = slug === "contacts";
+  const isContact = slug === "contacts" || slug === "join-planet";
   const isCategory = slug === "article-categories";
   const isArticle = slug === "articles";
   const isAward = slug === "awards";

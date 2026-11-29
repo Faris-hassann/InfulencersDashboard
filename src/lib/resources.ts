@@ -1,4 +1,4 @@
-import { BookOpen, Mic2, Lightbulb, Newspaper, Mail, MessagesSquare, FileText, Trophy, FolderTree } from "lucide-react";
+import { BookOpen, Mic2, Lightbulb, Newspaper, Mail, MessagesSquare, FileText, Trophy, FolderTree, Globe2 } from "lucide-react";
 
 export const resources = [
   { slug: "books", title: "Books", singular: "book", icon: BookOpen, description: "Manage your reading collection and book features." },
@@ -10,6 +10,7 @@ export const resources = [
   { slug: "awards", title: "Awards", singular: "award", icon: Trophy, description: "Showcase honors, recognitions, and achievements." },
   { slug: "article-categories", title: "Article Categories", singular: "category", icon: FolderTree, description: "Organize articles into thematic categories." },
   { slug: "contacts", title: "Contact Us", singular: "contact", icon: MessagesSquare, description: "Manage messages and the people behind them." },
+  { slug: "join-planet", title: "Join our Planet", singular: "member", icon: Globe2, description: "Manage Join our Planet community requests and topic interests." },
 ] as const;
 
 export type Resource = (typeof resources)[number];
