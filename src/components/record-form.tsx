@@ -26,6 +26,8 @@ function valuesFor(record: RecordData | null, slug: string, defaultCategoryId?: 
       descriptionAr: record?.descriptionAr ?? "",
       email: record?.email ?? "",
       phoneNumber: record?.phoneNumber ?? "",
+      // Must be sent back on save, otherwise a full replace would clear it.
+      ...(slug === "join-planet" ? { source: record?.source ?? "" } : {}),
       createdOn: localDate(record?.createdOn ?? new Date().toISOString()),
     };
   }
@@ -199,7 +201,7 @@ function EditorForm({ slug, id, record, defaultCategoryId }: { slug: string; id?
         payload[key] = val && val !== "" ? Number(val) : null;
       } else if (key === "youtubeUrl") {
         payload[key] = val && val.trim() ? val.trim() : null;
-      } else if (["titleAr", "descriptionAr", "firstNameAr", "lastNameAr"].includes(key)) {
+      } else if (["titleAr", "descriptionAr", "firstNameAr", "lastNameAr", "source"].includes(key)) {
         payload[key] = val && typeof val === "string" && val.trim() ? val.trim() : null;
       } else {
         payload[key] = val;
@@ -280,6 +282,7 @@ function EditorForm({ slug, id, record, defaultCategoryId }: { slug: string; id?
                 {renderField("email", "Email address", "email", "name@example.com", 254, true)}
                 {renderField("phoneNumber", "Phone number", "tel", "+20 100 000 0000", 32, true)}
               </div>
+              {slug === "join-planet" && renderField("source", "Applied through", "text", "e.g. Stardom Hub", 80, false)}
               <div className="field">
                 <label htmlFor="description">Message (English)<span className="required">*</span></label>
                 <textarea

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Pencil, ArrowUpRight, ImageIcon, Mail, Phone, CalendarDays, FolderTree } from "lucide-react";
+import { ArrowLeft, Pencil, ArrowUpRight, ImageIcon, Mail, Phone, CalendarDays, FolderTree, Globe2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { resources, type RecordData, recordName, recordArabicName, formatDate } from "@/lib/resources";
 import { Loading, ErrorState } from "./ui";
@@ -141,6 +141,15 @@ export function RecordView({ slug, id }: { slug: string; id: string }) {
                       <a href={`tel:${record.phoneNumber}`}>{record.phoneNumber}</a>
                     </div>
                   </div>
+                  {record.source && (
+                    <div className="contact-detail">
+                      <Globe2 size={18}/>
+                      <div>
+                        <span>Applied through</span>
+                        <strong>{record.source}</strong>
+                      </div>
+                    </div>
+                  )}
                 </section>
               ) : isCategory ? (
                 <>

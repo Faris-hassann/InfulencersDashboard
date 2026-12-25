@@ -11,6 +11,6 @@ export default async function Page({
 }) {
   const { resource } = await params;
   const sp = (await searchParams) ?? {};
-  if (!getResource(resource)) notFound();
+  if (!getResource(resource) || resource === "subscribers") notFound();
   return <RecordForm slug={resource} defaultCategoryId={sp.category}/>;
 }

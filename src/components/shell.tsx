@@ -17,7 +17,7 @@ import {
   FolderTree,
   FolderOpen,
 } from "lucide-react";
-import { resources } from "@/lib/resources";
+import { audienceSlugs, resources } from "@/lib/resources";
 import { api } from "@/lib/api";
 import type { AdminUser } from "@/lib/auth-server";
 
@@ -211,9 +211,9 @@ export function Shell({ children, admin }: { children: React.ReactNode; admin: A
             <ChevronRight className="nav-chevron" size={14}/>
           </Link>
           <p className="nav-label">Publish & share</p>
-          {resources.filter(resource => resource.slug !== "contacts" && resource.slug !== "join-planet").map(navItem)}
+          {resources.filter(resource => !audienceSlugs.includes(resource.slug)).map(navItem)}
           <p className="nav-label">Your audience</p>
-          {resources.filter(resource => resource.slug === "contacts" || resource.slug === "join-planet").map(navItem)}
+          {resources.filter(resource => audienceSlugs.includes(resource.slug)).map(navItem)}
         </nav>
         <div className="sidebar-site">
           <img src="/brand/footer-logo.jpg" alt="Influencers World"/>

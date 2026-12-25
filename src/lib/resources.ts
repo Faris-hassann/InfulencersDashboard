@@ -1,4 +1,4 @@
-import { BookOpen, Mic2, Lightbulb, Newspaper, Mail, MessagesSquare, FileText, Trophy, FolderTree, Globe2 } from "lucide-react";
+import { BookOpen, Mic2, Lightbulb, Newspaper, Mail, MailPlus, MessagesSquare, FileText, Trophy, FolderTree, Globe2 } from "lucide-react";
 
 export const resources = [
   { slug: "books", title: "Books", singular: "book", icon: BookOpen, description: "Manage your reading collection and book features." },
@@ -10,10 +10,14 @@ export const resources = [
   { slug: "awards", title: "Awards", singular: "award", icon: Trophy, description: "Showcase honors, recognitions, and achievements." },
   { slug: "article-categories", title: "Article Categories", singular: "category", icon: FolderTree, description: "Organize articles into thematic categories." },
   { slug: "contacts", title: "Contact Us", singular: "contact", icon: MessagesSquare, description: "Manage messages and the people behind them." },
-  { slug: "join-planet", title: "Join our Planet", singular: "member", icon: Globe2, description: "Manage Join our Planet community requests and topic interests." },
+  { slug: "join-planet", title: "Join our Planet", singular: "member", icon: Globe2, description: "Manage membership, hub and consultation applications from the website." },
+  { slug: "subscribers", title: "Newsletter Subscribers", singular: "subscriber", icon: MailPlus, description: "People who subscribed to the newsletter on the website." },
 ] as const;
 
 export type Resource = (typeof resources)[number];
+/** Sections filled in by website visitors rather than by editors. */
+export const audienceSlugs = ["contacts", "join-planet", "subscribers"];
+
 export function getResource(slug: string) { return resources.find(resource => resource.slug === slug); }
 
 export type RecordData = {
@@ -37,6 +41,8 @@ export type RecordData = {
   createdOn?: string;
   email?: string;
   phoneNumber?: string;
+  source?: string | null;
+  language?: string;
   articleCategoryId?: number | null;
   articleCategory?: { id: number; nameEn: string; nameAr: string } | null;
 };
@@ -44,7 +50,7 @@ export type RecordData = {
 export type ListResponse = { data: RecordData[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } };
 
 export function recordName(record: RecordData) {
-  return record.title ?? record.titleEn ?? record.nameEn ?? (record.firstName ? `${record.firstName} ${record.lastName}` : `Item #${record.id}`);
+  return record.title ?? record.titleEn ?? record.nameEn ?? (record.firstName ? `${record.firstName} ${record.lastName}` : record.email ?? `Item #${record.id}`);
 }
 
 export function recordArabicName(record: RecordData) {

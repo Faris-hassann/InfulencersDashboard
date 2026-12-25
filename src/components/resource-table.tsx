@@ -10,11 +10,13 @@ import { ErrorState, Loading } from "./ui";
 export function ResourceTable({ slug, initialCategory }: { slug: string; initialCategory?: string }) {
   const resource = resources.find(r => r.slug === slug)!;
   const isContact = slug === "contacts" || slug === "join-planet";
+  const isJoin = slug === "join-planet";
+  const isSubscriber = slug === "subscribers";
   const isCategory = slug === "article-categories";
   const isArticle = slug === "articles";
   const isAward = slug === "awards";
 
-  const defaultSortField = isContact || isCategory ? "createdOn" : "publishedOn";
+  const defaultSortField = isContact || isCategory || isSubscriber ? "createdOn" : "publishedOn";
   const toast = useToast();
 
   const [query, setQuery] = useState("");
@@ -146,8 +148,8 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
 
   const pagination = data?.pagination;
 
-  const primaryTitleSortKey = isContact ? "firstName" : isCategory ? "nameEn" : isArticle || isAward ? "titleEn" : "title";
-  const dateSortKey = isContact || isCategory ? "createdOn" : "publishedOn";
+  const primaryTitleSortKey = isContact ? "firstName" : isSubscriber ? "email" : isCategory ? "nameEn" : isArticle || isAward ? "titleEn" : "title";
+  const dateSortKey = isContact || isCategory || isSubscriber ? "createdOn" : "publishedOn";
 
   const currentCategoryObj = isArticle && initialCategory ? categories.find(c => String(c.id) === String(initialCategory)) : null;
   const createLink = isArticle && initialCategory ? `/articles/new?category=${initialCategory}` : `/${slug}/new`;
@@ -178,9 +180,11 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
               : resource.description}
           </p>
         </div>
-        <Link href={createLink} className="button primary">
-          <Plus size={18}/> Create {resource.singular}
-        </Link>
+        {!isSubscriber && (
+          <Link href={createLink} className="button primary">
+            <Plus size={18}/> Create {resource.singular}
+          </Link>
+        )}
       </div>
 
       <div className="table-panel">
@@ -191,7 +195,7 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
               aria-label={`Search ${resource.title}`}
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder={isContact ? "Search names, email, or messages…" : "Search titles, Arabic text, descriptions…"}
+              placeholder={isSubscriber ? "Search email addresses…" : isContact ? "Search names, email, or messages…" : "Search titles, Arabic text, descriptions…"}
             />
             {query && (
               <button className="icon-button" aria-label="Clear search" onClick={() => setQuery("")}>
@@ -264,7 +268,9 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
                   ? 'JSON filter: {"articleCategoryId": 1} or {"titleEn": "Trends"}'
                   : isCategory
                   ? 'JSON filter: {"nameEn": "Tech"}'
-                  : isContact
+                  : isJoin
+                  ? 'JSON filter: {"source": "Stardom Hub"}'
+                  : isContact || isSubscriber
                   ? 'JSON filter: {"email": "..."}'
                   : 'JSON filter: {"title": "..."}'
               }
@@ -303,7 +309,7 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
                     </th>
                     <th>
                       <button className="sort-button" onClick={() => toggleSort(primaryTitleSortKey)}>
-                        {isContact ? "Name & message" : isCategory ? "Category name" : "Title & description"}
+                        {isContact ? "Name & message" : isSubscriber ? "Email" : isCategory ? "Category name" : "Title & description"}
                         <ArrowDownUp size={13}/>
                       </button>
                     </th>
@@ -311,7 +317,10 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
                       <>
                         <th>Email</th>
                         <th>Phone</th>
+                        {isJoin && <th>Applied through</th>}
                       </>
+                    ) : isSubscriber ? (
+                      <th>Language</th>
                     ) : isCategory ? (
                       <th>Image</th>
                     ) : isArticle ? (
@@ -329,7 +338,7 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
                     )}
                     <th>
                       <button className="sort-button" onClick={() => toggleSort(dateSortKey)}>
-                        {isContact || isCategory ? "Created on" : "Published on"}
+                        {isContact || isCategory || isSubscriber ? "Created on" : "Published on"}
                         <ArrowDownUp size={13}/>
                       </button>
                     </th>
@@ -344,7 +353,7 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
                       <tr key={record.id}>
                         <td className="id-cell">#{record.id}</td>
                         <td className="title-cell">
-                          <Link href={`/${slug}/${record.id}`}>{recordName(record)}</Link>
+                          {isSubscriber ? <a className="table-link" href={`mailto:${record.email}`}>{record.email}</a> : <Link href={`/${slug}/${record.id}`}>{recordName(record)}</Link>}
                           {ar && (
                             <p dir="rtl" style={{ color: "#925f16", fontSize: 10, marginTop: 2, fontWeight: 600 }}>
                               {ar}
@@ -357,7 +366,10 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
                           <>
                             <td><a className="table-link" href={`mailto:${record.email}`}>{record.email}</a></td>
                             <td className="nowrap">{record.phoneNumber}</td>
+                            {isJoin && <td>{record.source ? <span className="collection-label">{record.source}</span> : "—"}</td>}
                           </>
+                        ) : isSubscriber ? (
+                          <td>{record.language === "ar" ? "Arabic" : "English"}</td>
                         ) : isCategory ? (
                           <td>
                             {record.imageUrl ? (
@@ -422,12 +434,16 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
                         <td className="date-cell">{formatDate(record.publishedOn ?? record.createdOn)}</td>
                         <td>
                           <div className="row-actions">
-                            <Link className="icon-button" href={`/${slug}/${record.id}`} aria-label={`View ${recordName(record)}`} title="View">
-                              <Eye size={17}/>
-                            </Link>
-                            <Link className="icon-button" href={`/${slug}/${record.id}/edit`} aria-label={`Edit ${recordName(record)}`} title="Edit">
-                              <Pencil size={16}/>
-                            </Link>
+                            {!isSubscriber && (
+                              <>
+                                <Link className="icon-button" href={`/${slug}/${record.id}`} aria-label={`View ${recordName(record)}`} title="View">
+                                  <Eye size={17}/>
+                                </Link>
+                                <Link className="icon-button" href={`/${slug}/${record.id}/edit`} aria-label={`Edit ${recordName(record)}`} title="Edit">
+                                  <Pencil size={16}/>
+                                </Link>
+                              </>
+                            )}
                             <button
                               className="icon-button danger"
                               onClick={() => { setDeleteError(""); setDeleting(record); }}
