@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Plus, Search, Eye, Pencil, Trash2, ChevronLeft, ChevronRight, ArrowDownUp, X, RefreshCw, Filter, FolderTree } from "lucide-react";
 import { api } from "@/lib/api";
 import { canCreate, isWebsiteSlug, resources, type ListResponse, type RecordData, formatDate, recordName, recordArabicName, plainText } from "@/lib/resources";
+import { cardKinds, isCardKind } from "@/lib/structured";
 import { useToast } from "./shell";
 import { ErrorState, Loading } from "./ui";
 
@@ -378,7 +379,7 @@ export function ResourceTable({ slug, initialCategory }: { slug: string; initial
                           </>
                         ) : isWebsite ? (
                           <>
-                            <td><span className="collection-label">{isHub ? `/${record.slug}/` : record.kind === "courses" ? "Course" : "Research"}</span></td>
+                            <td><span className="collection-label">{isHub ? `/${record.slug}/` : isCardKind(record.kind) ? cardKinds[record.kind].plural : record.kind}</span></td>
                             <td>{record.position}</td>
                           </>
                         ) : isSubscriber ? (

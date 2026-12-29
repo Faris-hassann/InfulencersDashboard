@@ -17,16 +17,15 @@ const IMAGE_HINT = "Paste an image address that starts with https://, or a websi
 export const imageHint = IMAGE_HINT;
 export const linkHint = LINK_HINT;
 
-const icons = [["book", "Book"], ["briefcase", "Briefcase"], ["calendar", "Calendar"], ["report", "Report"], ["graduation", "Graduation cap"], ["handshake", "Handshake"], ["messages", "Messages"], ["mic", "Microphone"], ["news", "Newspaper"], ["shield", "Shield"], ["sparkles", "Sparkles"], ["star", "Star"], ["users", "People"]] as const;
 const topics = [["influencer-industry", "Influencer industry"], ["ai-future", "AI & future"], ["cybersecurity", "Cybersecurity"], ["marketing-economy", "Marketing & economy"], ["ethics-regulations", "Ethics & regulations"], ["social-impact", "Social impact"], ["research-publications", "Research & publications"]] as const;
 
 const textLabels: Record<string, string> = {
-  offerTitle: "Heading above the description", exploreTitle: "Heading above the link cards",
+  offerTitle: "Heading above the description",
   coursesTitle: "Courses heading", coursesIntro: "Courses introduction", researchTitle: "Research heading", researchIntro: "Research introduction",
   topicsTitle: "Categories heading", formatsTitle: "Formats heading", formatArticles: "What articles are", formatResearch: "What academic research is", formatReports: "What reports are", formatBooks: "What books are", formatPodcasts: "What podcasts are", archiveTitle: "Archive heading", glossaryTitle: "Glossary heading", referencesTitle: "References heading",
   servicesTitle: "Consultation services heading", requestTitle: "Steps heading", requestNote: "Note under the steps",
   criteriaTitle: "Criteria heading", criteriaIntro: "Criteria introduction", stepsTitle: "Selection steps heading", benefitsTitle: "Benefits heading", noticeTitle: "Notice heading", notice: "Notice text", storiesTitle: "Success stories heading", pathsTitle: "Application or membership heading", pathTalentTitle: "Talent card title", pathTalentText: "Talent card text", pathMemberTitle: "Membership card title", pathMemberText: "Membership card text",
-  eventsTitle: "Events heading",
+  reportsTitle: "Reports heading", cardsTitle: "Event cards heading", eventsTitle: "Heading above the events from your news",
 };
 const longText = /Intro$|Text$|Note$|^notice$|^format[A-Z](?!.*Title)/;
 
@@ -35,17 +34,12 @@ const titledBlank = { title: b, text: b };
 
 const hubSpecific: Record<string, Section[]> = {
   "consultation-hub": [
-    { title: "Consultation services", description: "The services visitors can request. Their names are also the choices in the request form.", fields: [{ type: "list", key: "consultations", label: "Services", item: "service", blank: { id: "", title: b, scope: b, audience: b, deliverables: [], format: b }, fields: [both("title", "Name", { max: 150 }), both("scope", "What it covers", { long: true, max: 2000 }), both("audience", "Who it is for", { long: true, max: 2000 }), { type: "bothList", key: "deliverables", label: "What the client receives", item: "line" }, both("format", "Format", { max: 500 })] }] },
     { title: "How to request a consultation", description: "Numbered steps, in order.", fields: [{ type: "bothList", key: "steps", label: "Steps", item: "step" }] },
   ],
   "stardom-hub": [
     { title: "What we look for", description: "Selection criteria.", fields: [{ type: "list", key: "criteria", label: "Criteria", item: "criterion", blank: titledBlank, fields: titled() }] },
     { title: "How selection works", description: "Numbered steps, in order.", fields: [{ type: "bothList", key: "steps", label: "Steps", item: "step" }] },
     { title: "What selected talents receive", description: "Support offered to selected talents.", fields: [{ type: "list", key: "benefits", label: "Benefits", item: "benefit", blank: titledBlank, fields: titled() }] },
-    { title: "Success stories", description: "Publish a story only with the member’s written approval. The section stays hidden while it is empty.", fields: [{ type: "list", key: "stories", label: "Stories", item: "story", blank: { name: b, image: "", story: b, link: "" }, fields: [both("name", "Name", { max: 150 }), { type: "image", key: "image", label: "Photo", optional: true, hint: IMAGE_HINT }, both("story", "Story", { long: true, max: 3000 }), { type: "text", key: "link", label: "Link", optional: true, max: 2048, hint: LINK_HINT }] }] },
-  ],
-  "knowledge-hub": [
-    { title: "Reports", description: "Reports listed in the archive of this hub. Articles, books and podcasts come from their own collections.", fields: [{ type: "list", key: "reports", label: "Reports", item: "report", blank: { title: b, text: b, image: "", date: "", topic: "influencer-industry", href: "" }, fields: [both("title", "Title"), both("text", "Summary", { long: true, max: 1000 }), { type: "image", key: "image", label: "Image", hint: IMAGE_HINT }, { type: "text", key: "date", label: "Date", input: "date", optional: true }, { type: "select", key: "topic", label: "Category", options: topics }, { type: "text", key: "href", label: "Link", max: 2048, hint: LINK_HINT }] }] },
   ],
 };
 
@@ -58,40 +52,63 @@ export function hubSections(slug: string, texts: Record<string, unknown>): Secti
       both("headline", "Page headline", { optional: true, hint: "Leave empty to use the hub name." }),
       both("intro", "Text under the headline", { long: true, optional: true, max: 1000, hint: "Leave empty to use the tagline." }),
     ] },
-    { title: "Photo", description: "Shown on the home page and on the hub page.", fields: [{ type: "image", key: "image", label: "Photo", hint: IMAGE_HINT }, both("alt", "Photo description for screen readers", { max: 300 })] },
     ...(hubSpecific[slug] ?? []),
     { title: "Services", description: "Listed on this page and in “Our Services” on the home page.", fields: [{ type: "list", key: "services", label: "Services", item: "service", blank: { number: "", ...titledBlank }, fields: [{ type: "text", key: "number", label: "Number", max: 4, optional: true, placeholder: "07", hint: "Sets the order on the home page." }, ...titled()] }] },
-    { title: "Application form", description: "The questions stay the same; only the wording changes.", fields: [{ type: "group", key: "form", label: "", fields: [both("title", "Form title", { max: 150 }), both("intro", "Form introduction", { long: true, max: 1000 }), both("button", "Button label", { max: 80 })] }] },
-    { title: "Link cards", description: "Cards near the end of the page that lead to other pages.", fields: [{ type: "list", key: "links", label: "Cards", item: "card", blank: { icon: "sparkles", href: "", ...titledBlank }, fields: [both("title", "Title", { max: 150 }), both("text", "Text", { max: 500 }), { type: "text", key: "href", label: "Link", max: 2048, hint: LINK_HINT }, { type: "select", key: "icon", label: "Icon", options: icons }] }] },
     { title: "Headings & notes", description: "Section headings and short notes on this page.", fields: [{ type: "group", key: "texts", label: "", fields: Object.keys(textLabels).filter(key => key in texts).map(key => both(key, textLabels[key], { max: 2000, long: longText.test(key) })) }] },
-    { title: "Search engines", description: "The title and description Google shows for this page.", fields: [{ type: "group", key: "seo", label: "", fields: [both("title", "Search title", { max: 150, hint: "About 60 characters fit in a search result." }), both("description", "Search description", { long: true, max: 400, hint: "About 155 characters fit in a search result." })] }] },
   ];
 }
 
-export function programSections(isNew: boolean): Section[] {
+type Kind = { hub: string; hubName: string; plural: string; singular: string; hint: string; badge: { en: string; ar: string }; outline?: { en: string; ar: string }; points: { en: string; ar: string }; /** Label of the points section. */ pointsLabel: string };
+/** The image cards of each hub. Every card has its own page on the website. */
+export const cardKinds = {
+  courses: { hub: "educational-hub", hubName: "Educational Hub", plural: "Courses", singular: "course", hint: "Cards with an image. Each one opens its own details page.", badge: { en: "Course", ar: "دورة" }, outline: { en: "Course outline", ar: "محاور الدورة" }, points: { en: "Key messages", ar: "أبرز الرسائل" }, pointsLabel: "Key points" },
+  research: { hub: "educational-hub", hubName: "Educational Hub", plural: "Research", singular: "research", hint: "Cards with an image. Each one opens its own details page.", badge: { en: "Research", ar: "بحث" }, outline: { en: "Research outline", ar: "محاور البحث" }, points: { en: "Key findings", ar: "أبرز النتائج" }, pointsLabel: "Key points" },
+  consultations: { hub: "consultation-hub", hubName: "Consultation Hub", plural: "Consultation services", singular: "service", hint: "Cards with an image and a details page. Their names are also the choices in the request form.", badge: { en: "Consultation", ar: "استشارة" }, outline: { en: "Session outline", ar: "محاور الجلسة" }, points: { en: "What you receive", ar: "ما الذي تحصل عليه" }, pointsLabel: "What the client receives" },
+  reports: { hub: "knowledge-hub", hubName: "Knowledge Hub", plural: "Reports", singular: "report", hint: "Cards with an image and a details page. Articles, books and podcasts come from their own collections.", badge: { en: "Report", ar: "تقرير" }, outline: { en: "Contents", ar: "المحتويات" }, points: { en: "Key findings", ar: "أبرز النتائج" }, pointsLabel: "Key findings" },
+  stories: { hub: "stardom-hub", hubName: "Stardom Hub", plural: "Success stories", singular: "success story", hint: "Cards with an image and a details page. Publish a story only with the member’s written approval.", badge: { en: "Success story", ar: "قصة نجاح" }, points: { en: "Achievements", ar: "أبرز الإنجازات" }, pointsLabel: "Achievements" },
+  events: { hub: "community-hub", hubName: "Community Hub", plural: "Events & initiatives", singular: "event", hint: "Cards with an image and a details page. Events you publish as news also appear on this hub.", badge: { en: "Event", ar: "فعالية" }, outline: { en: "Programme", ar: "البرنامج" }, points: { en: "Topics discussed", ar: "موضوعات النقاش" }, pointsLabel: "Topics" },
+} satisfies Record<string, Kind>;
+export type CardKind = keyof typeof cardKinds;
+export const isCardKind = (value: unknown): value is CardKind => typeof value === "string" && Object.hasOwn(cardKinds, value);
+/** Where a card leads on the website. */
+export const cardPage = (kind: CardKind, slug: string, link?: string) => link || `/${cardKinds[kind].hub}/${kind}/${slug}/`;
+
+export function cardSections(kind: CardKind, isNew: boolean): Section[] {
+  const { singular, pointsLabel, outline }: Kind = cardKinds[kind];
+  const isReport = kind === "reports";
   return [
-    { title: "Title & summary", description: "Shown on the card in the Educational Hub and at the top of the page.", open: true, fields: [
-      ...(isNew ? [{ type: "select", key: "kind", label: "Type", options: [["courses", "Course"], ["research", "Research"]] }, { type: "text", key: "slug", label: "Page address", max: 120, placeholder: "digital-marketing-seminar", hint: "Filled in from the English title. It cannot be changed after saving." }] as Field[] : []),
-      both("title", "Title"),
-      both("badge", "Label", { max: 150, hint: "For example: Seminar, or Conference paper." }),
-      both("date", "Date shown to visitors", { max: 100, hint: "For example: July 2026." }),
-      both("summary", "Summary", { long: true, max: 1000 }),
-      { type: "text", key: "position", label: "Order in the list", input: "number", hint: "Lower numbers come first." },
+    { title: "Card", description: "Shown on the hub page and at the top of the details page.", open: true, fields: [
+      ...(isNew ? [{ type: "select", key: "kind", label: "Type", options: Object.entries(cardKinds).map(([value, entry]) => [value, `${entry.plural} (${entry.hubName})`] as const) }] as Field[] : []),
+      both("title", kind === "stories" ? "Name" : "Title"),
+      ...(isNew ? [{ type: "text", key: "slug", label: "Page address", max: 120, placeholder: "digital-marketing-seminar", hint: "Filled in from the English title. It cannot be changed after saving." }] as Field[] : []),
+      both("summary", "Short text", { long: true, max: 1000 }),
+      both("badge", "Label", { max: 150, optional: true, hint: "Small text above the title." }),
+      ...(kind === "consultations" ? [] : [both("date", "Date shown to visitors", { max: 100, optional: true, hint: "For example: July 2026." })]),
+      ...(isReport ? [
+        { type: "text", key: "publishedOn", label: "Publication date", input: "date", optional: true, hint: "Used to order the archive of the Knowledge Hub." },
+        { type: "select", key: "topic", label: "Category", options: topics },
+        { type: "text", key: "link", label: "Open another page instead", optional: true, max: 2048, hint: `${LINK_HINT}. Leave empty to give this report its own details page.` },
+      ] as Field[] : []),
     ] },
-    { title: "Photos", description: "The first photo is the cover. At least one is needed.", open: isNew, fields: [{ type: "list", key: "images", label: "Photos", item: "photo", blank: { src: "", alt: b, width: null, height: null, focus: "" }, fields: [{ type: "image", key: "src", label: "Photo", hint: IMAGE_HINT }, both("alt", "Photo description for screen readers", { max: 300 }), { type: "text", key: "focus", label: "Part to keep when cropped", optional: true, placeholder: "50% 30%", hint: "Horizontal and vertical position. Leave empty for the usual crop." }] }] },
-    { title: "Details", description: "Paragraphs and a short table of facts.", open: isNew, fields: [{ type: "bothList", key: "overview", label: "Paragraphs", item: "paragraph", long: true }, { type: "list", key: "facts", label: "Facts", item: "fact", blank: { label: b, value: b }, fields: [both("label", "Label", { max: 150 }), both("value", "Value", { max: 1000 })] }] },
-    { title: "Outline", description: "Numbered topics.", open: isNew, fields: [both("outlineTitle", "Heading", { max: 150 }), { type: "list", key: "outline", label: "Topics", item: "topic", blank: titledBlank, fields: titled() }] },
-    { title: "Key points", description: "Highlighted list, such as key messages or findings.", open: isNew, fields: [both("pointsTitle", "Heading", { max: 150 }), { type: "bothList", key: "points", label: "Points", item: "point", long: true }] },
-    { title: "Media coverage", description: "Articles and press releases about it.", fields: [{ type: "list", key: "coverage", label: "Coverage", item: "entry", blank: { title: b, source: b, href: "", newsId: null }, fields: [both("title", "Title", { max: 500 }), both("source", "Source", { max: 300 }), { type: "text", key: "href", label: "Link to the article", optional: true, max: 2048, hint: LINK_HINT }, { type: "text", key: "newsId", label: "News record ID", input: "number", optional: true, hint: "Links to one of your own news records instead. The ID is in the News table." }] }] },
-    { title: "Published study", description: "For research with its own page at a publisher.", fields: [{ type: "group", key: "paper", label: "", toggle: "This study is published online", blank: { href: "", doi: "", journal: "", published: "", volume: "", issue: "", pages: "", issn: "" }, fields: [{ type: "text", key: "href", label: "Link to the study", input: "url", max: 2048 }, { type: "text", key: "doi", label: "DOI", optional: true, max: 200 }, { type: "text", key: "journal", label: "Journal", optional: true, max: 300 }, { type: "text", key: "published", label: "Published on", input: "date" }, { type: "text", key: "volume", label: "Volume", optional: true, max: 40 }, { type: "text", key: "issue", label: "Issue", optional: true, max: 40 }, { type: "text", key: "pages", label: "Pages", optional: true, max: 40 }, { type: "text", key: "issn", label: "ISSN", optional: true, max: 40 }] }] },
-    { title: "Search engines", description: "The title Google shows. The summary is used as the description.", open: isNew, fields: [both("seoTitle", "Search title", { max: 150, hint: "About 60 characters fit in a search result." })] },
+    { title: "Images", description: "The first image is the one on the card. The others appear on the details page.", open: true, fields: [{ type: "list", key: "images", label: "Images", item: "image", blank: { src: "", alt: b, width: null, height: null, focus: "" }, fields: [{ type: "image", key: "src", label: "Image", hint: IMAGE_HINT }, both("alt", "Image description for screen readers", { max: 300 }), { type: "text", key: "focus", label: "Part to keep when cropped", optional: true, placeholder: "50% 30%", hint: "Horizontal and vertical position. Leave empty for the usual crop." }] }] },
+    { title: "Details page", description: "Paragraphs and a short table of facts.", open: isNew, fields: [{ type: "bothList", key: "overview", label: "Paragraphs", item: "paragraph", long: true }, { type: "list", key: "facts", label: "Facts", item: "fact", blank: { label: b, value: b }, fields: [both("label", "Label", { max: 150 }), both("value", "Value", { max: 1000 })] }] },
+    ...(outline ? [{ title: outline.en, description: "Numbered topics. The section stays hidden while it is empty.", fields: [both("outlineTitle", "Heading", { max: 150 }), { type: "list", key: "outline", label: "Topics", item: "topic", blank: titledBlank, fields: titled() }] } as Section] : []),
+    { title: pointsLabel, description: "Highlighted list. The section stays hidden while it is empty.", fields: [both("pointsTitle", "Heading", { max: 150 }), { type: "bothList", key: "points", label: "Points", item: "point", long: true }] },
+    ...(kind === "consultations" ? [] : [{ title: "Media coverage", description: `Articles and press releases about this ${singular}.`, fields: [{ type: "list", key: "coverage", label: "Coverage", item: "entry", blank: { title: b, source: b, href: "", newsId: null }, fields: [both("title", "Title", { max: 500 }), both("source", "Source", { max: 300 }), { type: "text", key: "href", label: "Link to the article", optional: true, max: 2048, hint: LINK_HINT }, { type: "text", key: "newsId", label: "News record ID", input: "number", optional: true, hint: "Links to one of your own news records instead. The ID is in the News table." }] }] } as Section]),
+    ...(kind === "research" ? [{ title: "Published study", description: "For research with its own page at a publisher.", fields: [{ type: "group", key: "paper", label: "", toggle: "This study is published online", blank: { href: "", doi: "", journal: "", published: "", volume: "", issue: "", pages: "", issn: "" }, fields: [{ type: "text", key: "href", label: "Link to the study", input: "url", max: 2048 }, { type: "text", key: "doi", label: "DOI", optional: true, max: 200 }, { type: "text", key: "journal", label: "Journal", optional: true, max: 300 }, { type: "text", key: "published", label: "Published on", input: "date" }, { type: "text", key: "volume", label: "Volume", optional: true, max: 40 }, { type: "text", key: "issue", label: "Issue", optional: true, max: 40 }, { type: "text", key: "pages", label: "Pages", optional: true, max: 40 }, { type: "text", key: "issn", label: "ISSN", optional: true, max: 40 }] }] } as Section] : []),
   ];
 }
 
-export const blankProgram = () => ({
-  kind: "courses", slug: "", position: 1, title: emptyBoth(), badge: emptyBoth(), date: emptyBoth(), seoTitle: emptyBoth(), summary: emptyBoth(),
-  facts: [], overview: [], outlineTitle: { en: "Course outline", ar: "محاور الدورة" }, outline: [], pointsTitle: { en: "Key messages", ar: "أبرز الرسائل" }, points: [],
+/** Wording a new card starts with; it follows the type until an editor changes it. */
+export const kindDefaults = (kind: CardKind) => {
+  const { badge, outline, points }: Kind = cardKinds[kind];
+  return { badge: { ...badge }, outlineTitle: { ...(outline ?? { en: "Outline", ar: "المحاور" }) }, pointsTitle: { ...points } };
+};
+export const blankCard = (kind: CardKind) => ({
+  kind, slug: "", position: 1, title: emptyBoth(), date: emptyBoth(), seoTitle: emptyBoth(), summary: emptyBoth(), ...kindDefaults(kind),
+  facts: [], overview: [], outline: [], points: [],
   images: [{ src: "", alt: emptyBoth(), width: null, height: null, focus: "" }], coverage: [], paper: null,
+  link: "", topic: "influencer-industry", publishedOn: "",
 });
 
 export const websiteUrl = (process.env.NEXT_PUBLIC_WEBSITE_URL ?? "http://localhost:5173").replace(/\/$/, "");
