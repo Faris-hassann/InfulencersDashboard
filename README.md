@@ -42,3 +42,7 @@ Fonts are installed locally, so the build does not need Google Fonts. See `DESIG
 After building, the proxy integration test starts the production dashboard with a mock backend that rejects forwarded Origin headers. It covers sign-in/session/sign-out forwarding, foreign-origin and missing-header rejection, upstream/transport 503 responses, and responsive logo preload behavior. Tests use synthetic credentials and do not connect to the production database.
 
 Quill 2.0.3 currently has an HTML-export advisory (GHSA-v3m3-f69x-jf25) and no patched release. This integration sanitizes imported and exported editor HTML with DOMPurify, sanitizes again on the server, and sanitizes rendered rich content. The dependency audit still reports that upstream advisory.
+
+## Website pages
+
+**Hubs** edits every text, photo and list of the five hub pages. **Courses & Research** adds, edits and removes the items of the Educational Hub. **Alert message** holds the one pop-up that the website opens after 20 seconds. The forms are described in `src/lib/structured.ts`, and all copy is required in English and Arabic. Set `NEXT_PUBLIC_WEBSITE_URL` to the public site so photo previews and "View on the website" links work.

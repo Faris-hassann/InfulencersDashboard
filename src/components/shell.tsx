@@ -15,9 +15,9 @@ import {
   FileText,
   Plus,
   FolderTree,
-  FolderOpen,
+  Megaphone,
 } from "lucide-react";
-import { audienceSlugs, resources } from "@/lib/resources";
+import { audienceSlugs, resources, websiteSlugs } from "@/lib/resources";
 import { api } from "@/lib/api";
 import type { AdminUser } from "@/lib/auth-server";
 
@@ -85,7 +85,7 @@ export function Shell({ children, admin }: { children: React.ReactNode; admin: A
       .catch(() => {});
   }, [pathname]);
 
-  const current = resources.find(resource => pathname.startsWith(`/${resource.slug}`));
+  const current = resources.find(resource => pathname === `/${resource.slug}` || pathname.startsWith(`/${resource.slug}/`));
 
   async function logout() {
     setLoggingOut(true);
@@ -211,7 +211,14 @@ export function Shell({ children, admin }: { children: React.ReactNode; admin: A
             <ChevronRight className="nav-chevron" size={14}/>
           </Link>
           <p className="nav-label">Publish & share</p>
-          {resources.filter(resource => !audienceSlugs.includes(resource.slug)).map(navItem)}
+          {resources.filter(resource => !audienceSlugs.includes(resource.slug) && !websiteSlugs.includes(resource.slug)).map(navItem)}
+          <p className="nav-label">Website pages</p>
+          {resources.filter(resource => websiteSlugs.includes(resource.slug)).map(navItem)}
+          <Link href="/site-alert" className={`nav-link ${pathname === "/site-alert" ? "active" : ""}`} aria-current={pathname === "/site-alert" ? "page" : undefined}>
+            <Megaphone size={19}/>
+            <span>Alert message</span>
+            <ChevronRight className="nav-chevron" size={14}/>
+          </Link>
           <p className="nav-label">Your audience</p>
           {resources.filter(resource => audienceSlugs.includes(resource.slug)).map(navItem)}
         </nav>
@@ -247,7 +254,7 @@ export function Shell({ children, admin }: { children: React.ReactNode; admin: A
             </button>
             <span>CMS</span>
             <ChevronRight size={13}/>
-            <strong>{current?.title ?? "Overview"}</strong>
+            <strong>{current?.title ?? (pathname === "/site-alert" ? "Alert message" : "Overview")}</strong>
           </div>
           <div className="header-actions">
             <span className="admin-badge"><ShieldCheck size={14}/>Admin</span>
@@ -259,7 +266,7 @@ export function Shell({ children, admin }: { children: React.ReactNode; admin: A
             </button>
           </div>
         </header>
-        <main id="main" tabIndex={-1}>{children}</main>
+        <main id="main" tabIndex={-1}><div className="page-enter" key={pathname}>{children}</div></main>
         <footer className="workspace-footer">
           <span><img src="/brand/crest.jpg" alt=""/>Influencers World CMS</span>
           <span>Books. Conversations. Ideas.</span>

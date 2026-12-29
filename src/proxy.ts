@@ -23,5 +23,8 @@ export const config = {
     "/articles/:path*",
     "/awards/:path*",
     "/article-categories/:path*",
+    "/hubs/:path*",
+    "/hub-programs/:path*",
+    "/site-alert",
   ],
 };

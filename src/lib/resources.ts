@@ -1,4 +1,4 @@
-import { BookOpen, Mic2, Lightbulb, Newspaper, Mail, MailPlus, MessagesSquare, FileText, Trophy, FolderTree, Globe2 } from "lucide-react";
+import { BookOpen, Mic2, Lightbulb, Newspaper, Mail, MailPlus, MessagesSquare, FileText, Trophy, FolderTree, Globe2, GraduationCap, Orbit } from "lucide-react";
 
 export const resources = [
   { slug: "books", title: "Books", singular: "book", icon: BookOpen, description: "Manage your reading collection and book features." },
@@ -9,6 +9,8 @@ export const resources = [
   { slug: "articles", title: "Articles", singular: "article", icon: FileText, description: "Manage articles, features, and in-depth stories." },
   { slug: "awards", title: "Awards", singular: "award", icon: Trophy, description: "Showcase honors, recognitions, and achievements." },
   { slug: "article-categories", title: "Article Categories", singular: "category", icon: FolderTree, description: "Organize articles into thematic categories." },
+  { slug: "hubs", title: "Hubs", singular: "hub", icon: Orbit, description: "Edit the texts, photos and lists of the five hub pages." },
+  { slug: "hub-programs", title: "Courses & Research", singular: "course or study", icon: GraduationCap, description: "Manage the courses and research shown in the Educational Hub." },
   { slug: "contacts", title: "Contact Us", singular: "contact", icon: MessagesSquare, description: "Manage messages and the people behind them." },
   { slug: "join-planet", title: "Join our Planet", singular: "member", icon: Globe2, description: "Manage membership, hub and consultation applications from the website." },
   { slug: "subscribers", title: "Newsletter Subscribers", singular: "subscriber", icon: MailPlus, description: "People who subscribed to the newsletter on the website." },
@@ -17,6 +19,12 @@ export const resources = [
 export type Resource = (typeof resources)[number];
 /** Sections filled in by website visitors rather than by editors. */
 export const audienceSlugs = ["contacts", "join-planet", "subscribers"];
+
+/** Website pages, edited with the structured form instead of the record form. */
+export const websiteSlugs = ["hubs", "hub-programs"];
+export const isWebsiteSlug = (slug: string): slug is "hubs" | "hub-programs" => websiteSlugs.includes(slug);
+/** Sections where editors cannot add records: visitors fill in one, the other is five fixed pages. */
+export const canCreate = (slug: string) => slug !== "subscribers" && slug !== "hubs";
 
 export function getResource(slug: string) { return resources.find(resource => resource.slug === slug); }
 
@@ -43,6 +51,11 @@ export type RecordData = {
   phoneNumber?: string;
   source?: string | null;
   language?: string;
+  kind?: string;
+  slug?: string;
+  position?: number;
+  content?: Record<string, any>;
+  updatedOn?: string;
   articleCategoryId?: number | null;
   articleCategory?: { id: number; nameEn: string; nameAr: string } | null;
 };
