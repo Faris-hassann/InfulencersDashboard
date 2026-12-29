@@ -121,5 +121,5 @@ export function HubCards({ hubSlug, unsaved }: { hubSlug: string; unsaved: boole
 
 function CardImage({ src }: { src: string }) {
   const [failed, setFailed] = useState("");
-  return <span className="hub-card-image">{src && failed !== src ? <img src={previewUrl(src)} alt="" loading="lazy" onError={() => setFailed(src)}/> : <ImageIcon size={26}/>}</span>;
+  return <span className="hub-card-image">{src && failed !== src ? <img src={previewUrl(src)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(src)}/> : <ImageIcon size={26}/>}</span>;
 }

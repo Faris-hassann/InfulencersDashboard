@@ -128,5 +128,5 @@ function ItemList({ id, label, item, items, errors, disabled, blank, name, rende
 
 function Preview({ src }: { src: string }) {
   const [failed, setFailed] = useState("");
-  return <span className="field-preview">{src && failed !== src ? <img src={previewUrl(src)} alt="" onError={() => setFailed(src)}/> : <ImageIcon size={20}/>}</span>;
+  return <span className="field-preview">{src && failed !== src ? <img src={previewUrl(src)} alt="" referrerPolicy="no-referrer" onError={() => setFailed(src)}/> : <ImageIcon size={20}/>}</span>;
 }

@@ -13,7 +13,7 @@ export const emptyBoth = () => ({ en: "", ar: "" });
 const b = emptyBoth();
 const both = (key: string, label: string, extra: Partial<Extract<Field, { type: "both" }>> = {}): Field => ({ type: "both", key, label, max: 250, ...extra });
 const LINK_HINT = "A page of the website, such as /join/, or a full address that starts with https://";
-const IMAGE_HINT = "Paste an image address that starts with https://, or a website path such as /assets/hubs/2.webp";
+const IMAGE_HINT = "Paste a Google Drive link (share the file as “Anyone with the link”), another image address that starts with https://, or a website path such as /assets/hubs/2.webp";
 export const imageHint = IMAGE_HINT;
 export const linkHint = LINK_HINT;
 
@@ -114,7 +114,7 @@ export const blankCard = (kind: CardKind) => ({
 export const websiteUrl = (process.env.NEXT_PUBLIC_WEBSITE_URL ?? "http://localhost:5173").replace(/\/$/, "");
 /** The address an editor's browser can load: website paths and Google Drive links included. */
 export function previewUrl(value: string) {
-  const drive = value.match(/drive\.google\.com\/(?:file\/d\/|.*[?&]id=)([\w-]+)/);
+  const drive = value.match(/(?:drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|.*[?&]id=)|googleusercontent\.com\/d\/)([\w-]+)/);
   if (drive) return `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w600`;
   return value.startsWith("/") ? websiteUrl + value : value;
 }
